@@ -2,6 +2,8 @@
 .venv/
 venv/
 
+models/*
+
 # Since the csv files are way to big for github
 data/*.csv
 data/*.zip
