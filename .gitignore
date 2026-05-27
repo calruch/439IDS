@@ -1,3 +1,11 @@
+.venv
+.venv/
+venv/
+
+# Since the csv files are way to big for github
+data/*.csv
+data/*.zip
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -216,3 +224,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+<<<<<<< HEAD
+=======
+
+# Large datasets
+/data/*.csv
+/data/*.zip
+.venv/
+__pycache__/
+*.pyc
+>>>>>>> master
