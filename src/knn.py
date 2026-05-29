@@ -268,6 +268,47 @@ def visualize_clusters(X, y, le, sample_size=10000):
             label=le.inverse_transform([cls])[0]
         )
 
+def visualize_anomalies(pipe, X_test, y_test, threshold):
+    scaler = pipe.named_steps["scaler"]
+
+    X_scaled = scaler.transform(X_test)
+
+    pca = PCA(n_components=2)
+    X_2d = pca.fit_transform(X_scaled)
+
+    scores = anomaly_score(pipe, X_test)
+
+    plt.figure(figsize=(12,8))
+
+    sc = plt.scatter(
+        X_2d[:,0],
+        X_2d[:,1],
+        c=scores,
+        s=8,
+        alpha=0.7
+    )
+
+    plt.colorbar(sc, label="Anomaly Score")
+
+    anomalies = scores > threshold
+
+    plt.scatter(
+        X_2d[anomalies,0],
+        X_2d[anomalies,1],
+        s=40,
+        marker="x"
+    )
+
+    plt.title("Network Traffic Anomaly Visualization")
+    plt.xlabel("PCA 1")
+    plt.ylabel("PCA 2")
+
+    plt.tight_layout()
+    plt.savefig("anomaly_clusters.png", dpi=200)
+    plt.close()
+
+    print("Saved anomaly_clusters.png")
+
     plt.xlabel("Principal Component 1")
     plt.ylabel("Principal Component 2")
     plt.title("CICIDS2017 Traffic Visualization (PCA)")
@@ -297,8 +338,8 @@ if __name__ == "__main__":
 
     #tune k... just set to like 7 or something if you want to skip
     #best_k = tune_k(X_train, y_train, k_range=range(3, 14, 2))
-    best_k = 7
-    
+    best_k = 5
+
     #train final model
     print(f"Training final model with k={best_k}...")
     pipe = build_pipeline(n_neighbors=best_k)
@@ -307,6 +348,13 @@ if __name__ == "__main__":
 
     #evaluate
     scores, threshold = evaluate(pipe, X_test, y_test, le)
+
+    visualize_anomalies(
+    pipe,
+    X_test,
+    y_test,
+    threshold
+    )
 
     #classify single example flow
     example_flow = {
