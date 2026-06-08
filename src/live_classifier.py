@@ -31,7 +31,7 @@ FLOW_TIMEOUT  = 15
 MIN_PACKETS   = 3
 
 #distance needed for anomalous classification
-ANOMALY_THRESHOLD = 100 
+ANOMALY_THRESHOLD = 100
 
 LABEL_COLORS = {
     "BENIGN":    Fore.GREEN,
@@ -235,19 +235,25 @@ def format_alert(flow: Flow, label: str, confidence: float,
                  votes: dict = None) -> str:
     color  = LABEL_COLORS.get(label.split(" ")[0], DEFAULT_COLOR)
     ts     = datetime.now().strftime("%H:%M:%S")
-    flag   = "ANOMALY OVERRIDE" if is_anomalous else ""
-
-    #show each models vote
+    flag   = " !!!ANOMALY OVERRIDE!!!" if is_anomalous else ""
+ 
+    #show each model vote
     vote_str = ""
     if votes:
         parts = [f"{model}={lbl}" for model, (lbl, _) in votes.items()]
         vote_str = "  [" + "  ".join(parts) + "]"
-
+ 
+    all_lens   = flow.all_lengths
+    total_bytes = sum(all_lens)
+    max_pkt    = max(all_lens) if all_lens else 0
+ 
     return (
         f"{Fore.WHITE}[{ts}] "
         f"{color}{label:<26}{Style.RESET_ALL}"
         f"  {flow.src_ip}:{flow.src_port} → {flow.dst_ip}:{flow.dst_port}"
         f"  pkts={flow.total_packets:<5}"
+        f"  bytes={total_bytes:<8}"
+        f"  maxpkt={max_pkt:<5}"
         f"  conf={confidence:.0%}"
         f"  dist={avg_dist:.3f}"
         f"{Fore.CYAN}{vote_str}{Style.RESET_ALL}"
@@ -257,6 +263,12 @@ def format_alert(flow: Flow, label: str, confidence: float,
 
 def log_to_file(flow: Flow, label: str, confidence: float, avg_dist: float,
                 votes: dict = None, log_path: str = "alerts.csv"):
+    all_lens    = flow.all_lengths
+    total_bytes = sum(all_lens)
+    max_pkt     = max(all_lens) if all_lens else 0
+    min_pkt     = min(all_lens) if all_lens else 0
+    avg_pkt     = round(total_bytes / len(all_lens), 1) if all_lens else 0
+ 
     row = {
         "timestamp":   datetime.now().isoformat(),
         "label":       label,
@@ -271,6 +283,10 @@ def log_to_file(flow: Flow, label: str, confidence: float, avg_dist: float,
         "dst_port":    flow.dst_port,
         "protocol":    flow.protocol,
         "packets":     flow.total_packets,
+        "total_bytes": total_bytes,
+        "max_pkt_len": max_pkt,
+        "min_pkt_len": min_pkt,
+        "avg_pkt_len": avg_pkt,
         "duration_us": round(flow.duration, 2),
     }
     write_header = not Path(log_path).exists()
