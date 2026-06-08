@@ -207,9 +207,7 @@ class FlowClassifier:
         from collections import Counter
         label_counts = Counter(label for label, _ in votes.values())
         n_models     = len(votes)
-        n_benign     = label_counts.get("BENIGN", 0) + sum(
-            v for k, v in label_counts.items() if self._is_benign(k)
-        )
+        n_benign = sum(v for k, v in label_counts.items() if self._is_benign(k))
 
         if n_benign > n_models / 2:
             #strict majority voted benign
