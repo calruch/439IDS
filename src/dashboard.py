@@ -1,5 +1,5 @@
 """
-This is a dashboard using the streamlit library to stream the alerts from the live classifier.
+This is the code for the IDS dashboard for our CYBR439 project.
 This has been built using the streamlit library for the web interface and pandas for data manipulation.
 
 Sources: 
