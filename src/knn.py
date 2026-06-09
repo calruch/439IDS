@@ -323,13 +323,13 @@ def visualize_anomalies(pipe, X_test, y_test, threshold):
 if __name__ == "__main__":
 
     #load data
-    df = load_data(DATA_DIR, sample_frac=0.3)
+    df = load_data(DATA_DIR, sample_frac=0.5)
 
     #preprocess
     X, y, le = preprocess(df)
-
+    '''
     visualize_clusters(X, y, le)
-
+    '''
     #train/test split stratified
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=42, stratify=y
@@ -349,13 +349,14 @@ if __name__ == "__main__":
     #evaluate
     scores, threshold = evaluate(pipe, X_test, y_test, le)
 
+    '''
     visualize_anomalies(
     pipe,
     X_test,
     y_test,
     threshold
     )
-
+    '''
     #classify single example flow
     example_flow = {
         "Flow Duration": 58000,
