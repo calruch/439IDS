@@ -4,6 +4,13 @@ venv/
 
 models/*
 
+src/archive/*
+src/alerts.csv
+src/*.joblib
+src/*.png
+src/models/*.joblib
+src/models/*.pkl
+
 # Since the csv files are way to big for github
 data/*.csv
 data/*.zip
@@ -226,8 +233,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-<<<<<<< HEAD
-=======
 
 # Large datasets
 /data/*.csv
@@ -235,4 +240,3 @@ __marimo__/
 .venv/
 __pycache__/
 *.pyc
->>>>>>> master
